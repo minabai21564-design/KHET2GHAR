@@ -620,6 +620,98 @@ function renderCart() {
 
         
 /* Add items to cart */
+$('#placeSelectedOrder').addEventListener('click', async () => {
+  const selectedItems = cart.filter(item => item.cartSelected);
+
+  if (!auth.currentUser || !user || user.role !== 'buyer') {
+    toast('Please log in as a buyer.', true);
+    return;
+  }
+
+  if (!selectedItems.length) {
+    toast('Please select at least one item.', true);
+    return;
+  }
+
+  const button = $('#placeSelectedOrder');
+  button.disabled = true;
+  button.textContent = 'Placing order...';
+
+  try {
+    const buyerDoc = await db.collection('users')
+      .doc(auth.currentUser.uid).get();
+
+    if (!buyerDoc.exists) {
+      throw new Error('Buyer profile not found.');
+    }
+
+    const buyer = buyerDoc.data();
+    const buyerId = auth.currentUser.uid;
+
+    await db.runTransaction(async (transaction) => {
+      const records = [];
+
+      // First read and validate every selected crop.
+      for (const item of selectedItems) {
+        const cropRef = db.collection('crops').doc(item.ID);
+        const cropDoc = await transaction.get(cropRef);
+
+        if (!cropDoc.exists) {
+          throw new Error(`${item.Crop} is no longer available.`);
+        }
+
+        const crop = cropDoc.data();
+        const stock = Number(crop.quantity || 0);
+        const quantity = Number(item.cartQty || 1);
+
+        if (quantity <= 0 || quantity > stock) {
+          throw new Error(
+            `Only ${stock} kg of ${crop.crop} is available.`
+          );
+        }
+
+        records.push({ cropRef, crop, stock, quantity, item });
+      }
+
+      // Then write stock updates and create orders.
+      records.forEach(({ cropRef, crop, stock, quantity, item }) => {
+        const orderRef = db.collection('orders').doc();
+
+        transaction.update(cropRef, {
+          quantity: stock - quantity
+        });
+
+        transaction.set(orderRef, {
+          buyerId,
+          buyerName: buyer.name || '',
+          buyerEmail: buyer.email || '',
+          cropId: item.ID,
+          crop: crop.crop || '',
+          farmerId: crop.farmerId || '',
+          farmerName: crop.farmerName || '',
+          quantityKg: quantity,
+          total: quantity * Number(crop.price || item['Price (Rs/kg)']),
+          payment: buyer.payment || 'UPI',
+          status: 'Confirmed',
+          orderedAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+      });
+    });
+
+    cart = cart.filter(item => !item.cartSelected);
+    renderCart();
+    toast('Selected items ordered successfully!');
+    await loadCrops();
+
+  } catch (err) {
+    console.error('Selected order error:', err);
+    toast(err.message || 'Could not place selected order.', true);
+
+  } finally {
+    button.textContent = 'Place Selected Order';
+    renderCart();
+  }
+});
 $('#grid').addEventListener('click', (e) => {
   const addButton = e.target.closest('[data-cart-id]');
   if (!addButton) return;
