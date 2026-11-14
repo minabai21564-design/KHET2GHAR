@@ -750,14 +750,7 @@ $('#cartItems').addEventListener('click', (e) => {
     return;
   }
 
-const checkbox = e.target.closest('[data-cart-select]');
-
-if (checkbox) {
-  const item = cart.find(c => c.ID === checkbox.dataset.cartSelect);
-  if (item) item.cartSelected = checkbox.checked;
-  renderCart();
-  return;
-}  if (plus) {
+ if (plus) {
     const item = cart.find(c => c.ID === plus.dataset.cartPlus);
     if (!item) return;
 
