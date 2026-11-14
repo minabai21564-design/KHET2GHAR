@@ -558,6 +558,7 @@ function renderCrops() {
                                                                 }
 
 /* ---------- Shopping Cart ---------- */
+
 let cart = [];
 
 function renderCart() {
@@ -574,40 +575,104 @@ function renderCart() {
     return;
   }
 
-  cartItems.innerHTML = cart.map((item) => `
-    <div class="cart-item">
-      <b>${esc(item.Crop)}</b>
-      <p>${money(item['Price (Rs/kg)'])} / kg</p>
-      <button class="btn ghost" type="button" data-remove-cart="${esc(item.ID)}">Delete</button>
-    </div>
-  `).join('');
+  cartItems.innerHTML = cart.map((item) => {
+    const price = Number(item['Price (Rs/kg)']);
+    const quantity = Number(item.cartQty || 1);
+    const itemTotal = price * quantity;
 
-  const total = cart.reduce((sum, item) =>
-    sum + Number(item['Price (Rs/kg)']), 0
-  );
+    return `
+      <div class="cart-item">
+        <b>${esc(item.Crop)}</b>
+        <p>${money(price)} / kg</p>
 
-  $('#cartTotal').textContent = `Total: ${money(total)} (1 kg each)`;
+        <div class="cart-quantity">
+          <button class="btn ghost" type="button"
+            data-cart-minus="${esc(item.ID)}">−</button>
+
+          <span>${quantity} kg</span>
+
+          <button class="btn ghost" type="button"
+            data-cart-plus="${esc(item.ID)}">+</button>
+        </div>
+
+        <p>Item total: <b>${money(itemTotal)}</b></p>
+
+        <button class="btn ghost" type="button"
+          data-remove-cart="${esc(item.ID)}">Delete</button>
+      </div>
+    `;
+  }).join('');
+
+  const total = cart.reduce((sum, item) => {
+    return sum +
+      Number(item['Price (Rs/kg)']) * Number(item.cartQty || 1);
+  }, 0);
+
+  $('#cartTotal').textContent = `Total: ${money(total)}`;
 }
 
-/* Add and delete cart items */
+/* Add items to cart */
 $('#grid').addEventListener('click', (e) => {
   const addButton = e.target.closest('[data-cart-id]');
+  if (!addButton) return;
 
-  if (addButton) {
-    const item = crops.find(c => c.ID === addButton.dataset.cartId);
+  const item = crops.find(c => c.ID === addButton.dataset.cartId);
+  if (!item) return;
 
-    if (!item) return;
+  const existing = cart.find(c => c.ID === item.ID);
 
-    if (cart.some(c => c.ID === item.ID)) {
-      toast('This crop is already in your cart.', true);
+  if (existing) {
+    if (Number(existing.cartQty) >= Number(item['Quantity (kg)'])) {
+      toast('Available stock limit reached.', true);
       return;
     }
 
-    cart.push(item);
-    renderCart();
-    toast('Added to cart!');
+    existing.cartQty++;
+  } else {
+    cart.push({ ...item, cartQty: 1 });
   }
+
+  renderCart();
+  toast('Cart updated!');
 });
+
+/* Increase, decrease and delete cart items */
+$('#cartItems').addEventListener('click', (e) => {
+  const plus = e.target.closest('[data-cart-plus]');
+  const minus = e.target.closest('[data-cart-minus]');
+  const remove = e.target.closest('[data-remove-cart]');
+
+  if (plus) {
+    const item = cart.find(c => c.ID === plus.dataset.cartPlus);
+    if (!item) return;
+
+    if (Number(item.cartQty) >= Number(item['Quantity (kg)'])) {
+      toast('Available stock limit reached.', true);
+      return;
+    }
+
+    item.cartQty++;
+  }
+
+  if (minus) {
+    const item = cart.find(c => c.ID === minus.dataset.cartMinus);
+    if (!item) return;
+
+    item.cartQty--;
+
+    if (item.cartQty <= 0) {
+      cart = cart.filter(c => c.ID !== item.ID);
+    }
+  }
+
+  if (remove) {
+    cart = cart.filter(c => c.ID !== remove.dataset.removeCart);
+    toast('Removed from cart.');
+  }
+
+  renderCart();
+});
+
 
 $('#cartItems').addEventListener('click', (e) => {
   const deleteButton = e.target.closest('[data-remove-cart]');
