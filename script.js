@@ -571,31 +571,35 @@ function renderCart() {
 
   if (!cart.length) {
     cartItems.innerHTML = '<p class="muted">Your cart is empty.</p>';
-    $('#cartTotal').textContent = 'Total: ₹0';
+    $('#cartTotal').textContent = 'Selected Total: ₹0';
+    $('#placeSelectedOrder').disabled = true;
     return;
   }
 
   cartItems.innerHTML = cart.map((item) => {
     const price = Number(item['Price (Rs/kg)']);
     const quantity = Number(item.cartQty || 1);
-    const itemTotal = price * quantity;
 
     return `
       <div class="cart-item">
+        <label>
+          <input type="checkbox" data-cart-select="${esc(item.ID)}"
+            ${item.cartSelected ? 'checked' : ''}>
+          Select this item
+        </label>
+
         <b>${esc(item.Crop)}</b>
         <p>${money(price)} / kg</p>
 
         <div class="cart-quantity">
           <button class="btn ghost" type="button"
             data-cart-minus="${esc(item.ID)}">−</button>
-
           <span>${quantity} kg</span>
-
           <button class="btn ghost" type="button"
             data-cart-plus="${esc(item.ID)}">+</button>
         </div>
 
-        <p>Item total: <b>${money(itemTotal)}</b></p>
+        <p>Item total: <b>${money(price * quantity)}</b></p>
 
         <button class="btn ghost" type="button"
           data-remove-cart="${esc(item.ID)}">Delete</button>
@@ -604,13 +608,17 @@ function renderCart() {
   }).join('');
 
   const total = cart.reduce((sum, item) => {
-    return sum +
-      Number(item['Price (Rs/kg)']) * Number(item.cartQty || 1);
+    return sum + (item.cartSelected
+      ? Number(item['Price (Rs/kg)']) * Number(item.cartQty || 1)
+      : 0);
   }, 0);
 
-  $('#cartTotal').textContent = `Total: ${money(total)}`;
+  $('#cartTotal').textContent = `Selected Total: ${money(total)}`;
+  $('#placeSelectedOrder').disabled = !cart.some(item => item.cartSelected);
 }
 
+
+        
 /* Add items to cart */
 $('#grid').addEventListener('click', (e) => {
   const addButton = e.target.closest('[data-cart-id]');
