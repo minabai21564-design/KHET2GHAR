@@ -962,5 +962,11 @@ async function loadMandi() {
   $('.hero').classList.remove('solo');
 }
 
+auth.onAuthStateChanged((firebaseUser) => {
+  if (firebaseUser && user) {
+    loadCrops();
+  }
+});
+
 loadMandi();
 startSplash();
