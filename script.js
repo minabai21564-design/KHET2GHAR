@@ -737,16 +737,22 @@ $('#grid').addEventListener('click', (e) => {
 });
 
 /* Increase, decrease and delete cart items */
-$('#cartItems').addEventListener('click', (e) => {
-  const plus = e.target.closest('[data-cart-plus]');
-  const minus = e.target.closest('[data-cart-minus]');
-  const remove = e.target.closest('[data-remove-cart]');
-    const checkbox = e.target.closest('[data-cart-select]');
 
-  if (checkbox) {
-    const item = cart.find(c => c.ID === checkbox.dataset.cartSelect);
-    if (item) item.cartSelected = checkbox.checked;
-    renderCart();
+$('#cartItems').addEventListener('change', (e) => {
+  const checkbox = e.target.closest('[data-cart-select]');
+  if (!checkbox) return;
+
+  const item = cart.find(
+    c => c.ID === checkbox.dataset.cartSelect
+  );
+
+  if (item) {
+    item.cartSelected = checkbox.checked;
+  }
+
+  renderCart();
+});
+
     return;
   }
 
