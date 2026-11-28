@@ -696,6 +696,7 @@ $('#placeSelectedOrder').addEventListener('click', async () => {
 });
 
 
+
 /* Increase, decrease and delete cart items */
 
 $('#cartItems').addEventListener('change', (e) => {
