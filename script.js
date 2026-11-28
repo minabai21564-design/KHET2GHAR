@@ -678,43 +678,7 @@ $('#placeSelectedOrder').addEventListener('click', async () => {
         const orderRef = db.collection('orders').doc();
 
         transaction.update(cropRef, {
-          quantity: stock - quantity
-        });
-
-        transaction.set(orderRef, {
-          buyerId,
-          buyerName: buyer.name || '',
-          buyerEmail: buyer.email || '',
-          cropId: item.ID,
-          crop: crop.crop || '',
-          farmerId: crop.farmerId || '',
-          farmerName: crop.farmerName || '',
-          quantityKg: quantity,
-          total: quantity * Number(crop.price || item['Price (Rs/kg)']),
-          payment: buyer.payment || 'UPI',
-          status: 'Confirmed',
-          orderedAt: firebase.firestore.FieldValue.serverTimestamp()
-        });
-      });
-    });
-
-    cart = cart.filter(item => !item.cartSelected);
-    renderCart();
-    toast('Selected items ordered successfully!');
-    await loadCrops();
-
-  } catch (err) {
-    console.error('Selected order error:', err);
-    toast(err.message || 'Could not place selected order.', true);
-
-  } finally {
-    button.textContent = 'Place Selected Order';
-    renderCart();
-  }
-});
-$('#grid').addEventListener('click', (e) => {
-  const addButton = e.target.closest('[data-cart-id]');
-  if (!addButton) return;
+        kl
 
   const item = crops.find(c => c.ID === addButton.dataset.cartId);
   if (!item) return;
@@ -788,15 +752,7 @@ $('#cartItems').addEventListener('change', (e) => {
 });
 
 
-$('#cartItems').addEventListener('click', (e) => {
-  const deleteButton = e.target.closest('[data-remove-cart]');
 
-  if (!deleteButton) return;
-
-  cart = cart.filter(item => item.ID !== deleteButton.dataset.removeCart);
-  renderCart();
-  toast('Removed from cart.');
-});
 
 $('#grid').addEventListener('click', (e) => {
   const id = e.target.dataset.id;
