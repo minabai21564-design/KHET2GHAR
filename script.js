@@ -681,22 +681,19 @@ $('#placeSelectedOrder').addEventListener('click', async () => {
           quantity: stock - quantity
         });
 
-        transaction.set(orderRef, {
-          buyerId: buyerId,
-          buyerName: buyer.name || '',
-          buyerEmail: buyer.email || '',
-          cropId: item.ID,
-          crop: crop.crop || '',
-          farmerId: crop.farmerId || '',
-          farmerName: crop.farmerName || '',
-          quantityKg: quantity,
-          total: quantity * Number(crop.price || 0),
-          payment: buyer.payment || 'UPI',
-          status: 'Confirmed',
-          orderedAt: firebase.firestore.FieldValue.serverTimestamp()
-        });
-      });
-    });
+            cart = cart.filter(item => !item.cartSelected);
+    renderCart();
+    toast('Selected orders placed successfully!');
+
+  } catch (error) {
+    console.error('Place selected order error:', error);
+    toast(error.message || 'Could not place order.', true);
+
+  } finally {
+    button.disabled = false;
+    button.textContent = 'Place Selected Order';
+  }
+});
 
 /* Increase, decrease and delete cart items */
 
