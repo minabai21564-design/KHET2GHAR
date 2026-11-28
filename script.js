@@ -697,25 +697,38 @@ $('#placeSelectedOrder').addEventListener('click', async () => {
 
 /* Increase, decrease and delete cart items */
 
+    cart = cart.filter(item => !item.cartSelected);
+    renderCart();
+    toast('Selected orders placed successfully!');
+
+  } catch (error) {
+    console.error('Place selected order error:', error);
+    toast(error.message || 'Could not place order.', true);
+
+  } finally {
+    button.disabled = false;
+    button.textContent = 'Place Selected Order';
+  }
+});
+
+/* Increase, decrease and delete cart items */
+
 $('#cartItems').addEventListener('change', (e) => {
   const checkbox = e.target.closest('[data-cart-select]');
   if (!checkbox) return;
 
-  const item = cart.find(
-    c => c.ID === checkbox.dataset.cartSelect
-  );
-
-  if (item) {
-    item.cartSelected = checkbox.checked;
-  }
+  const item = cart.find(c => c.ID === checkbox.dataset.cartSelect);
+  if (item) item.cartSelected = checkbox.checked;
 
   renderCart();
 });
 
-    return;
-  }
+$('#cartItems').addEventListener('click', (e) => {
+  const plus = e.target.closest('[data-cart-plus]');
+  const minus = e.target.closest('[data-cart-minus]');
+  const remove = e.target.closest('[data-remove-cart]');
 
- if (plus) {
+  if (plus) {
     const item = cart.find(c => c.ID === plus.dataset.cartPlus);
     if (!item) return;
 
@@ -723,29 +736,24 @@ $('#cartItems').addEventListener('change', (e) => {
       toast('Available stock limit reached.', true);
       return;
     }
-
     item.cartQty++;
-  }
-
-  if (minus) {
+  } else if (minus) {
     const item = cart.find(c => c.ID === minus.dataset.cartMinus);
     if (!item) return;
 
     item.cartQty--;
-
     if (item.cartQty <= 0) {
       cart = cart.filter(c => c.ID !== item.ID);
     }
-  }
-
-  if (remove) {
+  } else if (remove) {
     cart = cart.filter(c => c.ID !== remove.dataset.removeCart);
     toast('Removed from cart.');
+  } else {
+    return;
   }
 
   renderCart();
 });
-
 
 
 
