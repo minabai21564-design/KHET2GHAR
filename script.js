@@ -673,32 +673,30 @@ $('#placeSelectedOrder').addEventListener('click', async () => {
         records.push({ cropRef, crop, stock, quantity, item });
       }
 
-      // Then write stock updates and create orders.
+            // Then write stock updates and create orders.
       records.forEach(({ cropRef, crop, stock, quantity, item }) => {
         const orderRef = db.collection('orders').doc();
 
         transaction.update(cropRef, {
-        kl
+          quantity: stock - quantity
+        });
 
-  const item = crops.find(c => c.ID === addButton.dataset.cartId);
-  if (!item) return;
-
-  const existing = cart.find(c => c.ID === item.ID);
-
-  if (existing) {
-    if (Number(existing.cartQty) >= Number(item['Quantity (kg)'])) {
-      toast('Available stock limit reached.', true);
-      return;
-    }
-
-    existing.cartQty++;
-  } else {
-    cart.push({ ...item, cartQty: 1 });
-  }
-
-  renderCart();
-  toast('Cart updated!');
-});
+        transaction.set(orderRef, {
+          buyerId: buyerId,
+          buyerName: buyer.name || '',
+          buyerEmail: buyer.email || '',
+          cropId: item.ID,
+          crop: crop.crop || '',
+          farmerId: crop.farmerId || '',
+          farmerName: crop.farmerName || '',
+          quantityKg: quantity,
+          total: quantity * Number(crop.price || 0),
+          payment: buyer.payment || 'UPI',
+          status: 'Confirmed',
+          orderedAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+      });
+    });
 
 /* Increase, decrease and delete cart items */
 
