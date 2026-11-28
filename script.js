@@ -695,21 +695,6 @@ $('#placeSelectedOrder').addEventListener('click', async () => {
   }
 });
 
-/* Increase, decrease and delete cart items */
-
-    cart = cart.filter(item => !item.cartSelected);
-    renderCart();
-    toast('Selected orders placed successfully!');
-
-  } catch (error) {
-    console.error('Place selected order error:', error);
-    toast(error.message || 'Could not place order.', true);
-
-  } finally {
-    button.disabled = false;
-    button.textContent = 'Place Selected Order';
-  }
-});
 
 /* Increase, decrease and delete cart items */
 
