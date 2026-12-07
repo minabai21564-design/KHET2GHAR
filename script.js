@@ -673,7 +673,8 @@ $('#placeSelectedOrder').addEventListener('click', async () => {
         records.push({ cropRef, crop, stock, quantity, item });
       }
 
-            // Then write stock updates and create orders.
+            
+      // Then write stock updates and create orders.
       records.forEach(({ cropRef, crop, stock, quantity, item }) => {
         const orderRef = db.collection('orders').doc();
 
@@ -681,8 +682,26 @@ $('#placeSelectedOrder').addEventListener('click', async () => {
           quantity: stock - quantity
         });
 
-            cart = cart.filter(item => !item.cartSelected);
+        transaction.set(orderRef, {
+          buyerId: buyerId,
+          buyerName: buyer.name || '',
+          buyerEmail: buyer.email || '',
+          cropId: item.ID,
+          crop: crop.crop || '',
+          farmerId: crop.farmerId || '',
+          farmerName: crop.farmerName || '',
+          quantityKg: quantity,
+          total: quantity * Number(crop.price || 0),
+          payment: buyer.payment || 'UPI',
+          status: 'Confirmed',
+          orderedAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+      });
+    });
+
+    cart = cart.filter(item => !item.cartSelected);
     renderCart();
+    await loadCrops();
     toast('Selected orders placed successfully!');
 
   } catch (error) {
@@ -694,7 +713,6 @@ $('#placeSelectedOrder').addEventListener('click', async () => {
     button.textContent = 'Place Selected Order';
   }
 });
-
 
 
 /* Increase, decrease and delete cart items */
