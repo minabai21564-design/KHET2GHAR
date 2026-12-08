@@ -762,12 +762,50 @@ $('#cartItems').addEventListener('click', (e) => {
 
 
 $('#grid').addEventListener('click', (e) => {
-  const id = e.target.dataset.id;
-  if (!id) return;
-  selected = crops.find((c) => c.ID === id);
+  const cartButton = e.target.closest('[data-cart-id]');
+
+  if (cartButton) {
+    const id = cartButton.dataset.cartId;
+    const crop = crops.find(c => c.ID === id);
+
+    if (!crop) return;
+
+    const existing = cart.find(item => item.ID === id);
+
+    if (existing) {
+      toast('This item is already in your cart.');
+      return;
+    }
+
+    cart.push({
+      ...crop,
+      cartQty: 1,
+      cartSelected: true
+    });
+
+    renderCart();
+    toast('Added to cart successfully!');
+    $('#cart').scrollIntoView({
+      behavior: 'smooth',
+      block: 'start'
+    });
+    return;
+  }
+
+  const orderButton = e.target.closest('[data-id]');
+  if (!orderButton) return;
+
+  const id = orderButton.dataset.id;
+  selected = crops.find(c => c.ID === id);
+
+  if (!selected) return;
+
   $('#orderTitle').textContent = `Order ${selected.Crop}`;
-  $('#orderInfo').textContent = `${money(selected['Price (Rs/kg)'])} per kg · ${selected['Quantity (kg)']} kg available`;
-  $('#orderQty').value = ''; $('#orderQty').max = selected['Quantity (kg)'];
+  $('#orderInfo').textContent =
+    `${money(selected['Price (Rs/kg)'])} per kg · ${selected['Quantity (kg)']} kg available`;
+
+  $('#orderQty').value = '';
+  $('#orderQty').max = selected['Quantity (kg)'];
   $('#orderTotal').textContent = money(0);
   $('#orderDlg').showModal();
 });
