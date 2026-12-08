@@ -59,10 +59,10 @@ $("#adminLoginForm").addEventListener("submit", async (event) => {
     $("#dashboardPanel").hidden = false;
     await renderDashboard();
 
-  } catch (err) {
-    console.error(err);
-    error.textContent = "Login failed. Check your email, password, and Firebase setup.";
-    error.hidden = false;
+} catch (err) {
+  console.error(err);
+  error.textContent = (err.code || "auth/error") + ": " + err.message;
+  error.hidden = false;
   }
 });
 
